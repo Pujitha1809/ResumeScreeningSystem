@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ResumeScreeningSystem
+    env: python
+    region: oregon # Render requires a region, Oregon is the standard default
+    plan: free
+    rootDir: resume-screening-app
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
