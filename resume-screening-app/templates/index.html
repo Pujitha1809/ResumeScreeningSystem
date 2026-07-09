@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Screening System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="brand-row">
+    <div class="brand-mark">RS</div>
+    <div class="brand-name">Resume Screening System</div>
+  </div>
+
+  <div class="container">
+    <div class="eyebrow"><span class="dot"></span> Step 1 of 2 — Intake</div>
+    <h1>Upload a resume</h1>
+    <p class="subtitle">Paste the text or upload a file. We'll clean, vectorize, and get it ready for screening.</p>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form action="/upload" method="post" enctype="multipart/form-data">
+      <label for="resume_text">Paste resume text</label>
+      <textarea id="resume_text" name="resume_text" rows="10" placeholder="Paste resume content here..."></textarea>
+
+      <div class="divider">OR</div>
+
+      <label for="resume_file">Upload a file (.txt, .pdf, .docx)</label>
+      <input type="file" id="resume_file" name="resume_file" accept=".txt,.pdf,.docx">
+
+      <button type="submit">Continue →</button>
+    </form>
+  </div>
+</body>
+</html>

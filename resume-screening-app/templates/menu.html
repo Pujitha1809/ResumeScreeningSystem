@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Choose an Action</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="brand-row">
+    <div class="brand-mark">RS</div>
+    <div class="brand-name">Resume Screening System</div>
+  </div>
+
+  <div class="container">
+    <div class="eyebrow"><span class="dot"></span> Step 2 of 2 — Choose action</div>
+    <h1>Resume received</h1>
+    <p class="subtitle">Here's what we picked up. Choose what to do with it next.</p>
+
+    <div class="preview-box">
+      <p class="label">Resume preview</p>
+      <p class="preview-text">{{ preview }}</p>
+    </div>
+
+    <div class="menu-options">
+      <a class="menu-card" href="/predict-category">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.58a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.82Z"/>
+          <circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>
+          <span class="menu-title">Predict Category</span>
+          <span class="menu-desc">Classify this resume into a job category — Data Science, HR, Web Designing, and more — with a confidence breakdown.</span>
+        </span>
+      </a>
+
+      <a class="menu-card amber" href="/match-jd">
+        <svg class="menu-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="5"/>
+          <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>
+          <span class="menu-title">Match Against Job Description</span>
+          <span class="menu-desc">Get an ATS match score, keyword coverage, and red flags against a specific job posting.</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="link-row">
+      <a class="back-link" href="/">← Upload a different resume</a>
+    </div>
+  </div>
+</body>
+</html>

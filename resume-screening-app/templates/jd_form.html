@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Match Against Job Description</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="brand-row">
+    <div class="brand-mark">RS</div>
+    <div class="brand-name">Resume Screening System</div>
+  </div>
+
+  <div class="container">
+    <div class="eyebrow"><span class="dot"></span> Job match</div>
+    <h1>Match against a job description</h1>
+    <p class="subtitle">Paste or upload the job description to compare against your uploaded resume.</p>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <form action="/match-jd" method="post" enctype="multipart/form-data">
+      <label for="jd_text">Paste job description</label>
+      <textarea id="jd_text" name="jd_text" rows="10" placeholder="Paste the job description here..."></textarea>
+
+      <div class="divider">OR</div>
+
+      <label for="jd_file">Upload a file (.txt, .pdf, .docx)</label>
+      <input type="file" id="jd_file" name="jd_file" accept=".txt,.pdf,.docx">
+
+      <button type="submit">Analyze Match →</button>
+    </form>
+
+    <div class="link-row">
+      <a class="back-link" href="/menu">← Back to options</a>
+    </div>
+  </div>
+</body>
+</html>

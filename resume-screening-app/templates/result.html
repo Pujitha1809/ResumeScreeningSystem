@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Prediction Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="brand-row">
+    <div class="brand-mark">RS</div>
+    <div class="brand-name">Resume Screening System</div>
+  </div>
+
+  <div class="container">
+    <div class="eyebrow"><span class="dot"></span> Category prediction</div>
+    <h1>Prediction result</h1>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% else %}
+      <div class="result-box">
+        <p class="label">Predicted Category</p>
+        <p class="category">{{ category }}</p>
+        {% if confidence %}
+          <p class="confidence">{{ confidence }}% confidence</p>
+        {% endif %}
+      </div>
+
+      {% if top_predictions and top_predictions|length > 1 %}
+      <div class="top5-box">
+        <p class="label">Top 5 Matches</p>
+        <ul class="top5-list">
+          {% for item in top_predictions %}
+          <li>
+            <span class="top5-name">{{ item.category }}</span>
+            <span class="top5-bar-track"><span class="top5-bar-fill" style="width: {{ item.confidence }}%;"></span></span>
+            <span class="top5-score">{{ item.confidence }}%</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <div class="link-row">
+      <a class="back-link" href="/menu">← Back to options</a>
+      <a class="back-link" href="/match-jd">Match against a job description →</a>
+    </div>
+  </div>
+</body>
+</html>

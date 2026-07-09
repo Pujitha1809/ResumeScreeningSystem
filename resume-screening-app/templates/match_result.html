@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Match Result</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="brand-row">
+    <div class="brand-mark">RS</div>
+    <div class="brand-name">Resume Screening System</div>
+  </div>
+
+  <div class="container wide">
+    <div class="eyebrow"><span class="dot"></span> Job match report</div>
+    <h1>Match result</h1>
+
+    {% if error %}
+      <div class="error-box">{{ error }}</div>
+    {% else %}
+
+      {% set circumference = 339.292 %}
+      {% set offset = circumference - (circumference * ats_score / 100) %}
+      {% set tier = 'good' if ats_score >= 70 else ('mid' if ats_score >= 40 else 'low') %}
+      {% set verdict = 'Strong Match' if ats_score >= 70 else ('Moderate Match' if ats_score >= 40 else 'Weak Match') %}
+
+      <div class="score-panel">
+        <div class="score-ring-wrap">
+          <svg width="128" height="128" viewBox="0 0 128 128">
+            <circle class="score-ring-bg" cx="64" cy="64" r="54"/>
+            <circle class="score-ring-fill {{ tier }}" cx="64" cy="64" r="54"
+                    stroke-dasharray="{{ circumference }}"
+                    stroke-dashoffset="{{ offset }}"/>
+          </svg>
+          <div class="score-ring-number">{{ ats_score }}%</div>
+        </div>
+        <div class="score-meta">
+          <p class="label">ATS Match Score</p>
+          <p class="score-verdict {{ tier }}">{{ verdict }}</p>
+        </div>
+      </div>
+
+      <div class="submetrics">
+        <div class="submetric">
+          <span class="submetric-label">Content Similarity</span>
+          <span class="submetric-value">{{ similarity_pct }}%</span>
+        </div>
+        <div class="submetric">
+          <span class="submetric-label">Keyword Match</span>
+          <span class="submetric-value">{{ keyword_match_pct }}%</span>
+        </div>
+      </div>
+
+      <div class="keywords-section">
+        <div class="keyword-col">
+          <p class="label">Matched Keywords ({{ matched_keywords|length }})</p>
+          <div class="tag-list">
+            {% for kw in matched_keywords %}
+              <span class="tag tag-good">{{ kw }}</span>
+            {% else %}
+              <span class="tag-empty">None found</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="keyword-col">
+          <p class="label">Missing Keywords ({{ missing_keywords|length }})</p>
+          <div class="tag-list">
+            {% for kw in missing_keywords %}
+              <span class="tag tag-missing">{{ kw }}</span>
+            {% else %}
+              <span class="tag-empty">None — great coverage!</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="redflags-section">
+        <p class="label">Red Flags</p>
+        {% if red_flags and red_flags|length > 0 %}
+          <ul class="redflag-list">
+            {% for flag in red_flags %}
+              <li><span class="flag-icon">⚠</span> {{ flag }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="no-flags">✓ No red flags detected — looks solid!</p>
+        {% endif %}
+      </div>
+
+    {% endif %}
+
+    <div class="link-row">
+      <a class="back-link" href="/menu">← Back to options</a>
+      <a class="back-link" href="/match-jd">Try another job description →</a>
+    </div>
+  </div>
+</body>
+</html>
