@@ -145,10 +145,23 @@ def predict_category(raw_text: str):
 
 
 # ---------- JD matching: ATS score + red flags ----------
+_KEYWORD_RE = re.compile(
+    r'(?<![a-zA-Z0-9_+#])([a-zA-Z][a-zA-Z0-9+#]*(?:\.[a-zA-Z0-9+#]+)*)(?![a-zA-Z0-9_+#])'
+)
+
+
+def _extract_tokens(text: str):
+    """Extract lowercase whole-word tokens while preserving C++, C#, and Node.js."""
+    tokens = _KEYWORD_RE.findall(text.lower())
+    return [
+        w for w in tokens
+        if w not in ENGLISH_STOP_WORDS and (len(w) > 2 or "+" in w or "#" in w)
+    ]
+
+
 def extract_keywords(text: str, top_n: int = 25):
     """Naive keyword extraction: frequent, non-stopword tokens from the JD."""
-    words = re.findall(r'\b[a-zA-Z][a-zA-Z\+\#\.]{1,}\b', text.lower())
-    words = [w.strip('.') for w in words if w not in ENGLISH_STOP_WORDS and len(w) > 2]
+    words = _extract_tokens(text)
 
     freq = {}
     for w in words:
@@ -162,21 +175,21 @@ def compute_match(resume_raw: str, jd_raw: str):
     resume_clean = clean_resume(resume_raw)
     jd_clean = clean_resume(jd_raw)
 
-    # Semantic similarity using the same TF-IDF space the model was trained on
+    # TF-IDF cosine similarity using the same TF-IDF space the model was trained on
     resume_vec = tfidf.transform([resume_clean])
     jd_vec = tfidf.transform([jd_clean])
     similarity = float(cosine_similarity(resume_vec, jd_vec)[0][0])
 
-    # Keyword overlap: what fraction of the JD's key terms show up in the resume
-    jd_keywords = extract_keywords(jd_clean, top_n=25)
-    resume_lower = resume_clean.lower()
+    # Keyword overlap: whole-word match on original text so C++, C#, and Node.js survive
+    jd_keywords = extract_keywords(jd_raw, top_n=25)
+    resume_tokens = set(_extract_tokens(resume_raw))
 
-    matched_keywords = [kw for kw in jd_keywords if kw in resume_lower]
-    missing_keywords = [kw for kw in jd_keywords if kw not in resume_lower]
+    matched_keywords = [kw for kw in jd_keywords if kw in resume_tokens]
+    missing_keywords = [kw for kw in jd_keywords if kw not in resume_tokens]
 
     keyword_match_pct = (len(matched_keywords) / len(jd_keywords) * 100) if jd_keywords else 0
 
-    # Blend semantic similarity + keyword coverage into one ATS-style score
+    # Blend TF-IDF cosine similarity + keyword coverage into one ATS-style score
     ats_score = round(0.5 * keyword_match_pct + 0.5 * (similarity * 100), 1)
     ats_score = max(0.0, min(100.0, ats_score))
 

@@ -30,15 +30,15 @@ Upload a resume (paste text, or `.txt` / `.pdf` / `.docx`) and get two tools in 
 <table>
 <tr>
 <td align="center" width="33%">
-<img src="screenshots/menu.png" alt="Choose action menu after resume upload" width="100%"><br>
+<img src="resume-screening-app/screenshots/menu.png" alt="Choose action menu after resume upload" width="100%"><br>
 <sub><strong>Choose your action</strong></sub>
 </td>
 <td align="center" width="33%">
-<img src="screenshots/predict-category.png" alt="Category prediction result" width="100%"><br>
+<img src="resume-screening-app/screenshots/predict-category.png" alt="Category prediction result" width="100%"><br>
 <sub><strong>Category prediction</strong></sub>
 </td>
 <td align="center" width="33%">
-<img src="screenshots/match-result.png" alt="ATS match score and red flags" width="100%"><br>
+<img src="resume-screening-app/screenshots/match-result.png" alt="ATS match score and red flags" width="100%"><br>
 <sub><strong>JD match & red flags</strong></sub>
 </td>
 </tr>
@@ -56,6 +56,7 @@ Upload a resume (paste text, or `.txt` / `.pdf` / `.docx`) and get two tools in 
 - [Quickstart](#-quickstart)
 - [Routes](#-routes)
 - [Project Structure](#-project-structure)
+- [Limitations](#-limitations)
 - [Roadmap](#-roadmap)
 - [License](#-license)
 
@@ -88,13 +89,13 @@ flowchart TD
 </details>
 
 **The ATS score** is a 50/50 blend of:
-- **Semantic similarity** — cosine similarity between resume and JD in TF-IDF space
-- **Keyword coverage** — % of the JD's top-25 extracted keywords found in the resume
+- **TF-IDF cosine similarity** — cosine similarity between the resume and JD using the fitted TF-IDF vectorizer
+- **Keyword coverage** — % of the JD's top-25 extracted keywords matched as whole words on the original (uncleaned) resume and JD text, preserving tokens such as `C++`, `C#`, and `Node.js`
 
 **Red flags checked automatically:**
 - Missing email or phone number
 - Resume too short (&lt;150 words) or too long (&gt;1200 words)
-- No quantifiable metrics (numbers/%/$) found
+- No digits/numbers found
 - Missing standard sections (Experience, Education, Skills)
 - Low keyword overlap (&lt;30%) with the target JD
 - Possible keyword stuffing (any word repeated excessively)
@@ -136,7 +137,7 @@ flowchart TD
 | Metric | Value |
 |---|---|
 | Classifier | One-vs-Rest KNN |
-| Accuracy | **98.4%** on held-out test split |
+| Accuracy | **About 83% leave-one-out on 164 unique resumes** (rough estimate; retraining pending). The previously reported 98.4% was inflated by duplicate resumes in training and test data. |
 | Categories | 25 job roles (Data Science, Java Developer, DevOps, HR, Testing, etc.) |
 | Vectorization | TF-IDF |
 
@@ -152,11 +153,8 @@ cd ResumeScreeningSystem/resume-screening-app
 # 2. Install dependencies
 pip install -r requirements.txt
 
-# 3. Add your trained model files to model/
-#    model/clf.pkl    <- trained OneVsRestClassifier(KNeighborsClassifier())
-#    model/tfidf.pkl  <- fitted TfidfVectorizer
-
-# 4. Run locally
+# 3. Run locally (pre-trained model/clf.pkl and model/tfidf.pkl are included in the repo)
+export SECRET_KEY="change-me"  # required in production; app.py defaults to "dev-secret-key-change-this"
 python app.py
 # → open http://127.0.0.1:5000
 ```
@@ -166,16 +164,17 @@ python app.py
 
 <br>
 
-This includes a `Procfile`:
+This includes a `Procfile` and root `render.yaml`:
 ```
 web: gunicorn app:app
 ```
 
-**Render setup:**
-1. Push this folder to GitHub
-2. Create a new Web Service, connect the repo
+**Render setup (matches `render.yaml`):**
+1. Push this repo to GitHub
+2. Create a new Web Service with root directory `resume-screening-app`
 3. Build command: `pip install -r requirements.txt`
 4. Start command: `gunicorn app:app`
+5. Set the `SECRET_KEY` environment variable in production (it is not defined in `render.yaml`, and `app.py` falls back to `"dev-secret-key-change-this"` if unset)
 
 </details>
 
@@ -199,23 +198,35 @@ web: gunicorn app:app
 ## 📁 Project Structure
 
 ```
-resume-screening-app/
-├── app.py
-├── model/
-│   ├── clf.pkl          ← add your trained file
-│   └── tfidf.pkl        ← add your trained file
-├── templates/
-│   ├── index.html
-│   ├── menu.html
-│   ├── result.html
-│   ├── jd_form.html
-│   └── match_result.html
-├── static/
-│   └── style.css
-├── requirements.txt
-├── Procfile
-└── README.md
+├── render.yaml
+├── README.md
+└── resume-screening-app/
+    ├── app.py
+    ├── model/
+    │   ├── clf.pkl
+    │   └── tfidf.pkl
+    ├── templates/
+    │   ├── index.html
+    │   ├── menu.html
+    │   ├── result.html
+    │   ├── jd_form.html
+    │   └── match_result.html
+    ├── static/
+    │   └── style.css
+    ├── screenshots/
+    ├── requirements.txt
+    ├── Procfile
+    └── README.md
 ```
+
+---
+
+## ⚠️ Limitations
+
+- **Small dataset:** Few unique resumes per category (retraining with deduplicated data and cross-validation is pending).
+- **Keyword-based matching:** Uses TF-IDF cosine similarity and whole-word keyword overlap rather than true semantic understanding.
+- **In-memory session storage:** Uploaded resumes are stored in the in-memory `RESUME_STORE` dict keyed by a session cookie ID, so they clear on server restart and are not shared across multiple worker processes.
+- **Heuristic score:** The 0–100 score is a 50/50 blend of TF-IDF cosine similarity and keyword coverage — it is not produced by a real ATS.
 
 ---
 
